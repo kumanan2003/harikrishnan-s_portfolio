@@ -1,9 +1,13 @@
+import {palette,seasonAt} from './seasons.js';
 import {buildHouse} from './building.js';
+const spring=seasonAt(0);
 
 // A single static triangle buffer. The vertex shader moves each storey and
 // orbits the camera, so an animated frame only needs a few uniform updates.
 const vs=`#version 300 es
-in vec3 pos,normal,tint;
+in vec3 pos,normal,tint,summer,monsoon,autumn,winter;
+uniform vec4 season;
+uniform float snow;
 in vec2 st;
 in float material, layer;
 out vec3 vTint,vN,vPos;
@@ -19,7 +23,8 @@ void main(){
   float depth=z*orbit.z+y*orbit.w;
   float inv=1.-depth/lens.z;
   gl_Position=vec4(x*lens.x,(y*orbit.z-z*orbit.w)*lens.y+lens.w*inv,-depth*.029,inv);
-  vTint=tint;vN=normal;vPos=pos;vMat=material;vLevel=layer;uv=st;
+  vTint=tint*season.x+summer*season.y+monsoon*season.z+autumn*season.w+winter*snow;
+  vN=normal;vPos=pos;vMat=material;vLevel=layer;uv=st;
 }`;
 const fs=`#version 300 es
 precision highp float;
@@ -49,8 +54,10 @@ void main(){
     col *= .89+.24*abs(a);
     col += vec3(.22,.155,.09)*max(0.,sin(p.x*2.26))*(1.-uv.y);
     col*=1.-(1.-air)*.35*smoothstep(.66,1.,uv.y);
+    col*=vTint/vec3(.337,.569,.596);
+    col+=vec3(.22,.12,.04)*smoothstep(.36,.68,vTint.r)*(1.-uv.y);
   } else if (vMat==4.0) {
-    col=vec3(.27,.63,.66)+.06*sin(28.*p.z+sin(p.x*1.4));
+    col=vTint*.93+.06*sin(28.*p.z+sin(p.x*1.4));
   } else if(vMat!=3.0){
     float ao=(1.0-smoothstep(.0,.22,uv.y))*.16+smoothstep(.87,1.,uv.y)*.1;
     col*=1.-(1.-abs(n.y))*ao;
@@ -89,31 +96,39 @@ function accelerate(gl,faces) {
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  const data=[], uvs=[[0,0],[1,0],[1,1],[0,1]];
+  const stride=25;
+  const verts=faces.reduce((tot,f)=>tot+(f.pts.length===4?6:3),0);
+  const data=new Float32Array(stride*verts);
+  let cursor=0;
+  const uvs=[[0,0],[1,0],[1,1],[0,1]];
   for(const f of faces){
-    const rgb=f.rgb.map(v=>v/255);
-    for(let i of (f.pts.length===4?[0,1,2,0,2,3]:[0,1,2]))
-      data.push(...f.pts[i],...f.n,...rgb,...uvs[i],f.mat,f.layer);
+    const rgb=f.colors.flat().map(v=>v/255);
+    for(let i of (f.pts.length===4?[0,1,2,0,2,3]:[0,1,2])){
+      data.set([...f.pts[i],...f.n,...rgb,...uvs[i],f.mat,f.layer],cursor);
+      cursor+=stride;
+    }
   }
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
   let offset=0;
-  for(const [name,count] of Object.entries({pos:3,normal:3,tint:3,st:2,material:1,layer:1})){
+  for(const [name,count] of Object.entries({pos:3,normal:3,tint:3,summer:3,monsoon:3,autumn:3,winter:3,st:2,material:1,layer:1})){
     const idx=gl.getAttribLocation(program,name);
     gl.enableVertexAttribArray(idx);
-    gl.vertexAttribPointer(idx,count,gl.FLOAT,false,13*4,offset);
+    gl.vertexAttribPointer(idx,count,gl.FLOAT,false,stride*4,offset);
     offset+=count*4;
   }
   gl.clearColor(0,0,0,0);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
   const [orbit,lens,line,explode]=['orbit','lens','lineView','split'].map(n=>gl.getUniformLocation(program,n));
-  const count=data.length/13;
-  return ({w,h,k,c,s,cp,sp,split,dist,blue,shift})=>{
+  const weather=gl.getUniformLocation(program,'season'),snow=gl.getUniformLocation(program,'snow');
+  return ({w,h,k,c,s,cp,sp,split,dist,blue,shift,season})=>{
     gl.viewport(0,0,w,h);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniform4f(orbit,c,s,cp,sp);
     gl.uniform4f(lens,2*k/w,2*k/h,dist,shift);
     gl.uniform1f(line,blue);gl.uniform1f(explode,split);
-    gl.drawArrays(gl.TRIANGLES,0,count);
+    const wts=season.weights;
+    gl.uniform4f(weather,wts[0],wts[1],wts[2],wts[3]);gl.uniform1f(snow,wts[4]);
+    gl.drawArrays(gl.TRIANGLES,0,verts);
   };
 }
 
@@ -122,18 +137,20 @@ function accelerate(gl,faces) {
 function software(canvas,faces) {
   const ctx=canvas.getContext('2d',{alpha:true});
   const items=faces.map(f=>{
-    const {n,pts,rgb}=f;
+    const {n,pts}=f;
     const lit=.68+.105*n[1]+Math.max(0,-.245*n[0]+.31*n[1]+.172*n[2]);
-    const high=n[1]>.98;
-    let color=rgb.map((v,i)=>Math.min(255,v*lit*(.976+i*.019)));
-    if(f.mat===5)color=rgb;
-    if(high&&f.layer===4&&pts[0][1]>8&&pts[0][1]<8.3)color=[218,208,184];
-    return {...f,color,lit,p:new Float64Array(pts.length*3)};
+    const colors=f.colors.map((rgb,season)=>{
+      if(f.mat===5||f.mat===1)return rgb;
+      const roof=n[1]>.98&&f.layer===4&&pts[0][1]>8&&pts[0][1]<8.3;
+      const diffuse=roof&&season!==4?1.005:lit;
+      return rgb.map((v,i)=>Math.min(255,v*diffuse*(.976+i*.019)));
+    });
+    return {...f,colors,lit,p:new Float64Array(pts.length*3)};
   });
   let buffer,zbuffer,colors;
   const x1=new Float64Array(4),y1=new Float64Array(4),y2=new Float64Array(4);
   const dep=new Float64Array(4),dx=new Float64Array(4),dy=new Float64Array(4),dz=new Float64Array(4);
-  function paint(f,w,h,blue,split,ratio){
+  function paint(f,w,h,blue,split,ratio,season){
     const p=f.p,len=p.length,mat=f.mat;
     let yMin=h,yMax=-1;
     if(mat===5&&(blue>.5||(split>.24&&f.layer<3)))return;
@@ -157,7 +174,8 @@ function software(canvas,faces) {
     const start=Math.max(0,Math.ceil(yMin)),end=Math.min(h,Math.ceil(yMax));
     if(start>=end)return;
     const isLeaf=mat===3,up=f.n[1]>.95;
-    const r=f.color[0],g=f.color[1],b=f.color[2],lit=f.lit;
+    const a=f.colors[season.from],t=f.colors[season.to],m=season.blend;
+    const r=a[0]+m*(t[0]-a[0]),g=a[1]+m*(t[1]-a[1]),b=a[2]+m*(t[2]-a[2]),lit=f.lit;
     const wire=blue>.001&&!isLeaf;
     const riser=1/Math.max(2,yMax-yMin);
     const planeX=(ez*fy-ey*fz)/det;
@@ -178,7 +196,9 @@ function software(canvas,faces) {
       let rr=r,gg=g,bb=b;
       if(mat===1){
         const reflection=.23+.63*Math.min(1,Math.max(0,(1-v)*1.75))+(v<.33?.19:0);
-        rr=25+84*reflection;gg=42+127*reflection;bb=44+132*reflection;
+        rr=(25+84*reflection)*(r/86)+Math.max(0,r-100)*.64*v;
+        gg=(42+127*reflection)*(g/145)+Math.max(0,r-100)*.29*v;
+        bb=(44+132*reflection)*(b/152);
       }else if(!isLeaf&&mat!==5){
         let ambient=1;
         if(!up){
@@ -205,7 +225,7 @@ function software(canvas,faces) {
       }
     }
   }
-  return ({w,h,k,c,s,cp,sp,split,dist,shift,blue})=>{
+  return ({w,h,k,c,s,cp,sp,split,dist,shift,blue,season})=>{
     if(!buffer||buffer.width!==w||buffer.height!==h){
       buffer=ctx.createImageData(w,h);colors=new Uint32Array(buffer.data.buffer);
       zbuffer=new Float32Array(w*h);
@@ -222,7 +242,7 @@ function software(canvas,faces) {
         f.p[j*3+1]=h*(.5-shift*.5)-(y*cp-z*sp)*q*k;
         f.p[j*3+2]=d*q;
       }
-      paint(f,w,h,blue,split,ratio);
+      paint(f,w,h,blue,split,ratio,season);
     }
     ctx.putImageData(buffer,0,0);
   };
@@ -230,6 +250,7 @@ function software(canvas,faces) {
 
 export function renderer(canvas){
   const faces=buildHouse();
+  for(const face of faces)face.colors=palette(face);
   let draw,gl,gpu=false;
   function setup() {
     try{
@@ -252,10 +273,10 @@ export function renderer(canvas){
     w=Math.max(1,Math.round(rect.width*dpr));h=Math.max(1,Math.round(rect.height*dpr));
     if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;}
   }
-  function render({angle,pitch,zoom,split,blue,shift=0,dist=57}){
+  function render({angle,pitch,zoom,split,blue,shift=0,dist=57,season=spring}){
     if(!w)size();
     const k=Math.min(w/31.5,h/(25.6+split*2.55))*zoom;
-    draw({w,h,k,c:Math.cos(angle),s:Math.sin(angle),cp:Math.cos(pitch),sp:Math.sin(pitch),split,blue,dist,shift});
+    draw({w,h,k,c:Math.cos(angle),s:Math.sin(angle),cp:Math.cos(pitch),sp:Math.sin(pitch),split,blue,dist,shift,season});
   }
   return {canvas,size,render};
 }

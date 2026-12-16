@@ -4,20 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dceceb">
-  <title>Hari Krishna S — BIM Architect in Bengaluru</title>
-  <meta name="description" content="Architect at AECOM in Bengaluru. Explore Hari Krishna S’s work in Revit modelling, coordination and construction documentation across India, Saudi Arabia and the UAE.">
+  <title>Ar. Hari Krishna S — BIM Architect in Bengaluru</title>
+  <meta name="description" content="Architect at AECOM in Bengaluru. Explore Ar. Hari Krishna S’s work in Revit modelling, coordination and construction documentation across India, Saudi Arabia and the UAE.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/wide.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/sky.webp" as="image" fetchpriority="high">
+  <link rel="modulepreload" href="seasons.js">
+  <link rel="modulepreload" href="render.js">
+  <link rel="modulepreload" href="building.js">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Avoid showing an empty viewer while the first frame is being built.
+    try {
+      if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('hk-intro-seasons')) {
+        document.documentElement.classList.add('opening');
+        setTimeout(() => document.documentElement.classList.remove('opening'), 3000);
+      }
+    } catch {}
+  </script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="definitions" aria-hidden="true">
  <symbol id="linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 2a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3zm.3 7.5h3V19h-3zm1.5-4.9a1.74 1.74 0 1 1 0 3.48 1.74 1.74 0 0 1 0-3.48zM10.1 9.5H13v1.3a3.3 3.3 0 0 1 3-1.54c3.15 0 3.65 1.86 3.65 4.6V19h-3v-4.56c0-1.12-.03-2.6-1.62-2.6-1.64 0-1.9 1.23-1.9 2.52V19h-3.03z" fill-rule="evenodd"/></symbol>
+ <symbol id="season-0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M9 7C7-1 17-1 15 7C22 1 25 12 17 12C25 12 22 23 15 17C17 25 7 25 9 17C2 23 -1 12 7 12C-1 12 2 1 9 7Z"/></symbol>
+ <symbol id="season-1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4M18 18l2 2M4 20l2.4-2.4M18 6l2-2"/></symbol>
+ <symbol id="season-2" viewBox="0 0 24 24"><path d="M6 14a4 4 0 0 1-.5-8A6.4 6.4 0 0 1 18 8a3 3 0 0 1 0 6M9 13l-2 5m6-4-3 8m7-5-2 5"/></symbol>
+ <symbol id="season-3" viewBox="0 0 24 24"><path d="M5 18C-1 5 14 8 20 2c4 12-3 21-13 17M2 22 15 10"/></symbol>
+ <symbol id="season-4" viewBox="0 0 24 24"><path d="M12 1v22M2 6.2l20 11.6M2 17.8 22 6.2M9 3l3 3 3-3M9 21l3-3 3 3M2 10l4-2-1-4M22 14l-4 2 1 4M2 14l4 2-1 4M22 10l-4-2 1-4"/></symbol>
  <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m4 6.5 8 6 8-6"/></symbol>
  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.8-8 12-8 12S4 15.8 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.25"/><rect x="14" y="3" width="7" height="7" rx="1.25"/><rect x="3" y="14" width="7" height="7" rx="1.25"/><rect x="14" y="14" width="7" height="7" rx="1.25"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3.4"/></symbol>
+ <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.75"/><path d="m3 17 5-4 3 3 5-6 5 6"/></symbol>
  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.8q0-1.2 1-.6l10 6.1q1 .7 0 1.4L9 18.8q-1 .6-1-.6Z" fill="currentColor" stroke-width=".7"/></symbol>
  <symbol id="cube" viewBox="0 0 24 24"><path d="M12 1.7 21 7v10l-9 5.3L3 17V7Zm-9 5.4 9 5.1 9-5.1M12 12v10"/></symbol>
  <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
@@ -34,11 +53,11 @@
 </svg>
 <a href="#work" class="skip">Skip to projects</a>
 <header id="topbar">
-  <a class="monogram" href="#home" aria-label="Hari Krishna S, home"><img src="mark.svg" alt="" width="62" height="52"></a>
+  <a class="monogram" href="#home" aria-label="Ar. Hari Krishna S, home"><img src="mark.svg" alt="" width="62" height="52"></a>
   <nav aria-label="Main" id="main-nav">
     <a href="#home" aria-current="page">Home</a>
     <a href="#work">Projects</a>
-    <a href="#model">3D model</a>
+    <a href="#model" id="open-studio">3D model</a>
     <a href="#about">About</a>
     <a href="#experience">Experience</a>
   </nav>
@@ -49,19 +68,53 @@
 </header>
 <main>
   <section id="home" aria-label="Introduction">
-    <div class="lake"><img src="assets/wide.webp" fetchpriority="high" width="1586" height="992" alt="Concept render of a cantilevered stone and glass villa on a mountain lake"></div>
+    <div class="lake" aria-hidden="true">
+      <img class="scenery" src="assets/sky.webp" fetchpriority="high" alt="">
+      <div class="tones" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <img class="still" src="assets/wide.webp" fetchpriority="low" alt="">
+    </div>
     <div class="intro-copy">
       <p class="eyebrow">BIM Architect</p>
-      <h1>Hari<br>Krishna S<span>.</span></h1>
-      <div class="meta"><span><svg><use href="#pin"/></svg>Bengaluru, India</span><i></i><span>Architect at AECOM</span></div>
+      <h1>Ar. Hari<br>Krishna S<span>.</span></h1>
+      <div class="meta"><span><svg><use href="#pin"/></svg>Architect at AECOM in Bengaluru, India</span></div>
       <div class="actions">
         <a class="pill primary" href="#work"><svg><use href="#grid"/></svg>View projects</a>
-        <button class="replay" id="replay"><span><svg><use href="#play"/></svg></span>Play intro</button>
+        <button class="replay" id="replay"><span><svg><use href="#play"/></svg></span>Play intro <small>15s</small></button>
       </div>
     </div>
+  <div id="model" role="region" aria-labelledby="house-name">
+    <div class="model-stage">
+      <div class="graph"></div>
+      <div class="model-caption"><span class="eyebrow">3D concept study</span><h2 id="house-name">Lake House</h2></div>
+      <div id="model-canvas">
+        <canvas id="scene" tabindex="0" aria-label="Lake House 3D model. Drag or use arrow keys to rotate. Use plus and minus to zoom.">A model of a two-storey villa with overhanging slabs and timber screens.</canvas>
+      </div>
+      <canvas class="weather" aria-hidden="true"></canvas>
+      <div class="view-actions">
+        <button class="icon" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button>
+        <button class="icon" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button>
+        <button class="icon" id="reset-view" aria-label="Reset model view" title="Reset view"><svg><use href="#reset"/></svg></button>
+      </div>
+      <div class="viewer-foot">
+        <div class="under-model">
+          <span class="season"><svg aria-hidden="true"><use href="#season-0"/></svg><span>Spring</span></span>
+          <span class="hint"><svg aria-hidden="true"><use href="#orbit"/></svg><span>Drag to rotate</span></span>
+        </div>
+        <div class="modes" role="group" aria-label="3D model view">
+          <button aria-pressed="true" data-mode="model"><svg><use href="#cube"/></svg>Model</button>
+          <button aria-pressed="false" data-mode="layers"><svg><use href="#layers"/></svg>Exploded</button>
+          <button aria-pressed="false" data-mode="blueprint"><svg><use href="#plan"/></svg>Blueprint</button>
+          <button aria-pressed="false" data-mode="render"><svg><use href="#photo"/></svg>Render</button>
+        </div>
+        <div class="quick-view">
+          <button class="icon" id="spin" aria-label="Pause animation" title="Pause animation"><svg><use href="#pause"/></svg></button>
+          <button class="icon" id="maximize" aria-label="Expand 3D viewer" title="Expand viewer"><svg><use href="#full"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
     <div class="hero-foot">
       <a class="scroll" href="#work"><span class="mouse"></span>Scroll to explore</a>
-      <a class="explore" href="#model"><svg><use href="#cube"/></svg>Explore in 3D</a>
     </div>
   </section>
   <section id="work" class="band">
@@ -94,30 +147,6 @@
       </details>
     </div>
   </section>
-  <section id="model" aria-labelledby="house-name">
-    <div class="model-stage">
-      <div class="graph"></div>
-      <div class="model-caption"><span class="eyebrow">3D concept study</span><h2 id="house-name">Lake House</h2></div>
-      <div id="model-canvas">
-        <canvas id="scene" tabindex="0" aria-label="Lake House 3D model. Drag or use arrow keys to rotate. Use plus and minus to zoom.">A model of a two-storey villa with overhanging slabs and timber screens.</canvas>
-      </div>
-      <div class="view-actions">
-        <button class="icon" id="maximize" aria-label="Expand 3D viewer" title="Expand viewer"><svg><use href="#full"/></svg></button>
-        <button class="icon" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button>
-        <button class="icon" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button>
-        <button class="icon" id="reset-view" aria-label="Reset model view" title="Reset view"><svg><use href="#reset"/></svg></button>
-      </div>
-      <div class="viewer-foot">
-        <span class="hint"><svg><use href="#orbit"/></svg>Drag to rotate</span>
-        <div class="modes" role="group" aria-label="3D model view">
-          <button aria-pressed="true" data-mode="model"><svg><use href="#cube"/></svg>Model</button>
-          <button aria-pressed="false" data-mode="layers"><svg><use href="#layers"/></svg>Exploded</button>
-          <button aria-pressed="false" data-mode="blueprint"><svg><use href="#plan"/></svg>Blueprint</button>
-        </div>
-        <button class="spin" id="spin" aria-pressed="false"><svg><use href="#play"/></svg><span>Auto-rotate</span></button>
-      </div>
-    </div>
-  </section>
   <section id="about" class="band">
     <div class="wrap profile">
       <div class="fade">
@@ -125,7 +154,7 @@
         <h2>I’m Hari, a BIM architect based in Bengaluru.</h2>
       </div>
       <div class="bio fade">
-        <p>I work at AECOM on architectural packages for projects in Saudi Arabia. I build and manage Revit models, develop façade details and coordinate drawings with structural and building services teams.</p>
+        <p>I work at AECOM in Bengaluru, where I develop architectural packages for projects in Saudi Arabia. I build and manage Revit models, develop façade details and coordinate drawings with structural and building services teams.</p>
         <p>Over six years in practice, I’ve worked on homes, workplaces and public buildings across India and the Gulf. My work starts with schematic plans and continues through to the details that guide construction.</p>
         <dl>
           <div><dt>Education</dt><dd>Bachelor of Architecture, 2020<br>Excel College of Architecture and Planning, Anna University</dd></div>
@@ -140,7 +169,7 @@
       <h2>Experience</h2>
       <div class="career">
         <details open>
-          <summary><time>Aug 2025 – Present</time><strong>AECOM</strong><span>Architect</span><span class="expand"><svg><use href="#plus"/></svg></span></summary>
+          <summary><time>Aug 2025 – Present</time><strong>AECOM</strong><span>Architect · Bengaluru</span><span class="expand"><svg><use href="#plus"/></svg></span></summary>
           <p>I manage Revit models and check that each project stage contains the required level of detail. I prepare general arrangement plans, elevations, sections, façade details and specifications, coordinating them with structural, MEP, sustainability and fire safety teams.</p>
         </details>
         <details>
@@ -172,7 +201,7 @@
       <h2>Get in touch</h2>
       <div class="email"><a href="mailto:unnihari1997@gmail.com">unnihari1997@gmail.com</a><button id="copy-email" class="icon" title="Copy email address" aria-label="Copy email address"><svg><use href="#copy"/></svg></button><span role="status"></span></div>
     </div>
-    <div class="bottom"><span>© 2026 Hari Krishna S</span><a class="linkedin" href="https://www.linkedin.com/in/hari-krishna-709409222/" target="_blank" rel="noopener noreferrer"><svg><use href="#linkedin"/></svg>LinkedIn</a><a href="#home">Back to top</a></div>
+    <div class="bottom"><span>© 2026 Ar. Hari Krishna S</span><a class="linkedin" href="https://www.linkedin.com/in/hari-krishna-709409222/" target="_blank" rel="noopener noreferrer"><svg><use href="#linkedin"/></svg>LinkedIn</a><a href="#home">Back to top</a></div>
   </div>
 </footer>
 <dialog id="detail" aria-labelledby="project-title">
@@ -192,8 +221,9 @@
 <dialog id="film" aria-label="Cinematic introduction">
   <div class="graph"></div>
   <div id="film-canvas"></div>
-  <div class="film-title"><span>Hari Krishna S</span><small>BIM Architect</small></div>
+  <div class="film-title"><span>Ar. Hari Krishna S</span><small>BIM Architect <b>·</b> Bengaluru</small></div>
   <button id="skip-intro" autofocus>Skip intro <svg><use href="#x"/></svg></button>
+  <div class="film-clock" aria-hidden="true"><span id="clock">00:00</span> / 00:15</div>
   <div class="timeline"></div>
 </dialog>
 </body>
